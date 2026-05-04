@@ -1,0 +1,382 @@
+# NBA-Predict-2026
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026 NBA PLAYOFFS | 巔峰決戰分析面板</title>
+    <!-- 引入運動感字體 -->
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+TC:wght@400;700;900&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep: #050a18; /* 深午夜藍 */
+            --bg-card: rgba(16, 24, 48, 0.9);
+            --accent-gold: #FFD700; /* 亮金黃 */
+            --text-pure: #FFFFFF;
+            --text-gray: #a0aec0;
+            --border-glow: rgba(255, 215, 0, 0.25);
+            --transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            background-color: var(--bg-deep);
+            background-image: linear-gradient(180deg, rgba(5, 10, 24, 1) 0%, rgba(10, 20, 50, 1) 100%);
+            color: var(--text-pure);
+            font-family: 'Noto Sans TC', sans-serif;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 60px 20px; }
+
+        /* --- Header --- */
+        header {
+            text-align: center;
+            margin-bottom: 80px;
+        }
+
+        .hero-title {
+            font-family: 'Bebas Neue', cursive;
+            font-size: clamp(70px, 15vw, 140px);
+            line-height: 0.8;
+            color: var(--accent-gold);
+            text-shadow: 0 0 30px rgba(255, 215, 0, 0.2);
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        .hero-sub {
+            font-family: 'Oswald', sans-serif;
+            font-size: 20px;
+            color: var(--text-gray);
+            letter-spacing: 8px;
+            text-transform: uppercase;
+        }
+
+        /* --- Section Title --- */
+        .section-title {
+            font-family: 'Oswald', sans-serif;
+            font-size: 28px;
+            color: var(--text-pure);
+            margin: 40px 0 30px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .section-title::after {
+            content: "";
+            flex: 1;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent-gold), transparent);
+        }
+
+        /* --- Matchup Grid --- */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 30px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glow);
+            border-radius: 20px;
+            padding: 30px;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            border-color: var(--accent-gold);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5), 0 0 20px rgba(255, 215, 0, 0.1);
+        }
+
+        .match-header {
+            display: flex;
+            justify-content: space-between;
+            font-family: 'Oswald';
+            font-size: 13px;
+            color: var(--accent-gold);
+            margin-bottom: 20px;
+            opacity: 0.8;
+        }
+
+        .vs-zone {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            text-align: center;
+        }
+
+        .team { flex: 1; }
+        .team img {
+            width: 90px;
+            height: 90px;
+            object-fit: contain;
+            margin-bottom: 15px;
+            filter: drop-shadow(0 10px 15px rgba(0,0,0,0.4));
+        }
+
+        .team-name {
+            font-weight: 900;
+            font-size: 22px;
+            letter-spacing: 1px;
+            font-family: 'Oswald';
+        }
+
+        .vs-divider {
+            font-family: 'Bebas Neue';
+            font-size: 40px;
+            color: var(--text-gray);
+            opacity: 0.3;
+            padding: 0 15px;
+        }
+
+        /* --- Analysis Modal --- */
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 5, 20, 0.98);
+            z-index: 1000;
+            display: none;
+            padding: 40px 20px;
+            overflow-y: auto;
+        }
+
+        .modal-content {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: #0f172a;
+            border: 1px solid var(--accent-gold);
+            border-radius: 30px;
+            padding: 50px;
+            position: relative;
+        }
+
+        .close-btn {
+            position: absolute; top: 30px; right: 30px;
+            font-size: 40px; color: var(--accent-gold);
+            cursor: pointer; background: none; border: none;
+        }
+
+        .expert-block {
+            background: rgba(255, 215, 0, 0.05);
+            border-left: 5px solid var(--accent-gold);
+            padding: 30px;
+            margin-top: 40px;
+            border-radius: 0 15px 15px 0;
+        }
+
+        .expert-block h3 {
+            color: var(--accent-gold);
+            font-family: 'Oswald';
+            margin-bottom: 15px;
+            text-transform: uppercase;
+        }
+
+        .star-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .star-card {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 20px;
+            border-radius: 20px;
+        }
+
+        .star-card img {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            border: 3px solid var(--accent-gold);
+            margin-bottom: 15px;
+            object-fit: cover;
+            background: #1e293b;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero-title { font-size: 60px; }
+            .grid { grid-template-columns: 1fr; }
+            .modal-content { padding: 30px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1 class="hero-title">NBA PLAYOFFS</h1>
+        <p class="hero-sub">2026 季後賽八強深度解析</p>
+    </header>
+
+    <div class="section-title">東區準決賽 / EASTERN SEMIFINALS</div>
+    <div class="grid">
+        <!-- Pistons vs Cavaliers -->
+        <div class="card" onclick="openModal('det_cle')">
+            <div class="match-header"><span>系列賽: 半決賽 (G1)</span><span>DET #1 VS CLE #4</span></div>
+            <div class="vs-zone">
+                <div class="team">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/93/Detroit_Pistons_logo.svg/1024px-Detroit_Pistons_logo.svg.png" alt="Pistons">
+                    <div class="team-name">PISTONS</div>
+                </div>
+                <div class="vs-divider">VS</div>
+                <div class="team">
+                    <img src="https://upload.wikimedia.org/wikipedia/en/thumb/4/4b/Cleveland_Cavaliers_logo.svg/1024px-Cleveland_Cavaliers_logo.svg.png" alt="Cavs">
+                    <div class="team-name">CAVALIERS</div>
+                </div>
+            </div>
+            <p style="text-align: center; color: var(--accent-gold); margin-top: 20px; font-size: 14px;">點擊查看專家解析 →</p>
+        </div>
+
+        <!-- Knicks vs 76ers -->
+        <div class="card" onclick="openModal('nyk_phi')">
+            <div class="match-header"><span>系列賽: 半決賽 (G1)</span><span>NYK #3 VS PHI #7</span></div>
+            <div class="vs-zone">
+                <div class="team">
+                    <img src="https://upload.wikimedia.org/wikipedia/en/2/25/New_York_Knicks_logo.svg" alt="Knicks">
+                    <div class="team-name">KNICKS</div>
+                </div>
+                <div class="vs-divider">VS</div>
+                <div class="team">
+                    <img src="https://upload.wikimedia.org/wikipedia/en/0/0e/Philadelphia_76ers_logo.svg" alt="76ers">
+                    <div class="team-name">76ERS</div>
+                </div>
+            </div>
+            <p style="text-align: center; color: var(--accent-gold); margin-top: 20px; font-size: 14px;">點擊查看專家解析 →</p>
+        </div>
+    </div>
+
+    <div class="section-title">西區準決賽 / WESTERN SEMIFINALS</div>
+    <div class="grid">
+        <!-- Thunder vs Lakers -->
+        <div class="card" onclick="openModal('okc_lal')">
+            <div class="match-header"><span>系列賽: 半決賽 (G1)</span><span>OKC #1 VS LAL #4</span></div>
+            <div class="vs-zone">
+                <div class="team">
+                    <img src="https://upload.wikimedia.org/wikipedia/en/thumb/5/5c/Oklahoma_City_Thunder_logo.svg/1024px-Oklahoma_City_Thunder_logo.svg.png" alt="Thunder">
+                    <div class="team-name">THUNDER</div>
+                </div>
+                <div class="vs-divider">VS</div>
+                <div class="team">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Los_Angeles_Lakers_logo.svg/1024px-Los_Angeles_Lakers_logo.svg.png" alt="Lakers">
+                    <div class="team-name">LAKERS</div>
+                </div>
+            </div>
+            <p style="text-align: center; color: var(--accent-gold); margin-top: 20px; font-size: 14px;">點擊查看專家解析 →</p>
+        </div>
+
+        <!-- Spurs vs Wolves -->
+        <div class="card" onclick="openModal('sas_min')">
+            <div class="match-header"><span>系列賽: 半決賽 (G1)</span><span>SAS #2 VS MIN #6</span></div>
+            <div class="vs-zone">
+                <div class="team">
+                    <img src="https://upload.wikimedia.org/wikipedia/en/a/a2/San_Antonio_Spurs.svg" alt="Spurs">
+                    <div class="team-name">SPURS</div>
+                </div>
+                <div class="vs-divider">VS</div>
+                <div class="team">
+                    <img src="https://upload.wikimedia.org/wikipedia/en/c/c2/Minnesota_Timberwolves_logo.svg" alt="Wolves">
+                    <div class="team-name">WOLVES</div>
+                </div>
+            </div>
+            <p style="text-align: center; color: var(--accent-gold); margin-top: 20px; font-size: 14px;">點擊查看專家解析 →</p>
+        </div>
+    </div>
+</div>
+
+<!-- Modal -->
+<div class="modal" id="modal">
+    <div class="modal-content">
+        <button class="close-btn" onclick="closeModal()">×</button>
+        <div id="modal-header-zone"></div>
+        
+        <h3 style="font-family: 'Oswald'; color: var(--accent-gold); border-bottom: 2px solid var(--accent-gold); display: inline-block; padding-bottom: 5px; margin-top: 30px;">關鍵球星對決</h3>
+        <div class="star-grid" id="star-grid"></div>
+
+        <div class="expert-block">
+            <h3>專家深度戰術解析</h3>
+            <p id="expert-text" style="color: #e2e8f0; font-size: 16px; line-height: 1.8;"></p>
+        </div>
+    </div>
+</div>
+
+<script>
+    const matchups = {
+        'det_cle': {
+            title: "PISTONS vs CAVALIERS",
+            expert: "底特律活塞作為東區第一種子，憑藉全聯盟第二的防守效率統治了例行賽。Cade Cunningham 已蛻變為頂級控場官。騎士隊 Donovan Mitchell 與 James Harden 的雙核心進攻雖然華麗，但面對活塞的鐵血防守，失誤控制將成為勝負手。專家預測：活塞 4-2 騎士。",
+            stars: [
+                { name: "Cade Cunningham", id: "1630595" },
+                { name: "Donovan Mitchell", id: "1628378" }
+            ]
+        },
+        'okc_lal': {
+            title: "THUNDER vs LAKERS",
+            expert: "衛冕冠軍雷霆隊以 SGA 為核心，展現了極高的團隊執行力。反觀湖人，雖然 LeBron James 依然處於頂尖水平，但在 Luka Doncic 可能傷缺的情況下，進攻重擔全落在 Anthony Davis 身上。雷霆的快節奏與外線深度對老邁的湖人構成巨大威脅。專家預測：雷霆 4-1 湖人。",
+            stars: [
+                { name: "Shai G.A.", id: "1628983" },
+                { name: "LeBron James", id: "2544" }
+            ]
+        },
+        'nyk_phi': {
+            title: "KNICKS vs 76ERS",
+            expert: "尼克主打 Towns 的空間拉扯與 Brunson 的突破。費城 76 人在 Embiid 身體狀況不穩定的情況下，極度依賴 Tyrese Maxey 的爆發力。這是一場純粹的對抗戰，尼克的板凳深度將是決定性優勢。專家預測：尼克 4-3 費城。",
+            stars: [
+                { name: "Jalen Brunson", id: "1628384" },
+                { name: "Tyrese Maxey", id: "1630178" }
+            ]
+        },
+        'sas_min': {
+            title: "SPURS vs WOLVES",
+            expert: "Wembanyama 的季後賽首秀是全球焦點。馬刺的防守體系完全圍繞這位外星人構建，而灰狼擁有 Gobert 作為屏障。雙塔對決將是歷史級別的。然而，Anthony Edwards 的單兵破壞力是灰狼的取勝鑰匙。專家預測：馬刺 4-3 灰狼。",
+            stars: [
+                { name: "V. Wembanyama", id: "1641705" },
+                { name: "Anthony Edwards", id: "1630162" }
+            ]
+        }
+    };
+
+    function openModal(id) {
+        const m = matchups[id];
+        document.getElementById('modal-header-zone').innerHTML = `<h2 style="font-family:'Bebas Neue'; font-size:50px; color:var(--accent-gold);">${m.title}</h2>`;
+        document.getElementById('expert-text').innerText = m.expert;
+        
+        const starGrid = document.getElementById('star-grid');
+        starGrid.innerHTML = '';
+        m.stars.forEach(s => {
+            starGrid.innerHTML += `
+                <div class="star-card">
+                    <img src="https://cdn.nba.com/headshots/nba/latest/260x190/${s.id}.png" onerror="this.src='https://via.placeholder.com/260x190/1e293b/ffd700?text=${s.name}'">
+                    <div style="font-weight:700; margin-top:10px;">${s.name}</div>
+                </div>
+            `;
+        });
+
+        document.getElementById('modal').style.display = 'block';
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+        document.getElementById('modal').style.display = 'none';
+        document.body.style.overflow = 'auto';
+    }
+
+    window.onclick = (e) => {
+        if(e.target == document.getElementById('modal')) closeModal();
+    }
+</script>
+
+</body>
+</html>
